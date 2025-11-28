@@ -48,10 +48,12 @@ class DatabaseService{
             localStorage.setItem(this.storageKey, JSON.stringify(usuarios));
             return nuevoUsuario;
         }else{
-            const result = await this.db.runAsync(
-                'INSERT INTO usuarios(nombre) VALUES(?)',
-                nombre
-            );
+             const result = await this.db.runAsync(
+                    'INSERT INTO usuarios(nombre) VALUES(?)',
+                    [nombre]
+                );
+
+
             return{
                 id: result.lastInsertRowId,
                 nombre,
@@ -59,6 +61,44 @@ class DatabaseService{
             };
         }
     }
+    async update(id, nombre) {
+            if (Platform.OS === 'web') {
+                const lista = await this.getAll()
+                const pos = lista.findIndex(item => item.id === id)
+
+                if (pos < 0) return null
+
+                lista[pos] = { ...lista[pos], nombre }
+                localStorage.setItem(this.storageKey, JSON.stringify(lista))
+                return lista[pos]
+            }
+
+                 await this.db.runAsync(
+                'UPDATE usuarios SET nombre = ? WHERE id = ?',
+                [nombre, id]
+            )
+
+
+            return { id, nombre }
+        }
+
+        async delete(id) {
+            if (Platform.OS === 'web') {
+                const lista = await this.getAll()
+                const filtrados = lista.filter(item => item.id !== id)
+                localStorage.setItem(this.storageKey, JSON.stringify(filtrados))
+                return true
+            }
+
+                await this.db.runAsync(
+                    'DELETE FROM usuarios WHERE id = ?',
+                    [id]
+                )
+
+
+            return true
+        }
+
 }
 
 

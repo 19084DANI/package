@@ -40,7 +40,39 @@ export class UsuarioController {
             throw error;
         }
     }
-    
+        async actualizarUsuario(id, nuevoNombre) {
+        try {
+            Usuario.validar(nuevoNombre);
+
+            const actualizado = await DatabaseService.update(id, nuevoNombre.trim());
+
+            this.notifyListeners();
+
+            return new Usuario(
+            actualizado.id,
+            actualizado.nombre,
+            actualizado.fecha_creacion
+        );
+
+        } catch (error) {
+            console.error('Error al actualizar usuario:', error);
+            throw new Error('No se pudo actualizar el usuario');
+        }
+    }
+
+    //eliminar usuario
+    async eliminarUsuario(id) {
+        try {
+            await DatabaseService.delete(id);
+
+            this.notifyListeners();
+
+            return true;
+        } catch (error) {
+            console.error('Error al eliminar usuario:', error);
+            throw new Error('No se pudo eliminar el usuario');
+        }
+    }
     //sistema de observadores
     addListener(callback){
         this.listeners.push(callback);
